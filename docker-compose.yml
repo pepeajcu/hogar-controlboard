@@ -1,6 +1,6 @@
 # Entorno de desarrollo: sólo la base de datos.
 # La aplicación se ejecuta en local con `npm run dev`.
-# Para producción (Dokploy), ver docs/spec/tech-spec.md.
+# Para producción (Coolify), ver docs/spec/tech-spec.md.
 
 services:
   db:

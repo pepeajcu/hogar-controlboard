@@ -13,7 +13,7 @@ tabla de dominio desde la primera migración (barato, evita una migración dolor
 sin políticas de aislamiento (caras, y hoy no protegen de nada porque no hay un segundo hogar del
 que aislarse). Un único rol de aplicación en Postgres, con permisos de lectura/escritura y sin
 permiso de alterar el esquema — las migraciones corren con la cadena de conexión directa del
-propietario en desarrollo, y en Dokploy con la misma base.
+propietario en desarrollo, y en Coolify con la misma base.
 
 ## Decisión 2 — Acceso por enlace + PIN, no correo y contraseña
 
@@ -42,11 +42,18 @@ Mismo stack que `wedding-app`: Next.js 16 (App Router, `output: "standalone"`), 
 TypeScript estricto, Tailwind 4, Drizzle ORM sobre `postgres`, Zod 4 para validar entorno y
 formularios, `jose` para sesiones, Vitest para tests, Docker para producción.
 
-**Diferencia deliberada:** no se incluye Caddy ni gestión propia de TLS. Dokploy ya resuelve
+**Diferencia deliberada:** no se incluye Caddy ni gestión propia de TLS. Coolify ya resuelve
 proxy inverso y certificados (Traefik) a nivel de plataforma; añadir un segundo proxy sería
 duplicar infraestructura que la plataforma de despliegue ya provee. El repositorio expone
 únicamente el `Dockerfile` de la aplicación y un `docker-compose.yml` con Postgres para
 desarrollo local.
+
+**Importante en Coolify:** el recurso debe tener el *Build Pack* fijado en **Dockerfile**, no en
+el valor por defecto (Nixpacks). Coolify no usa el `Dockerfile` del repo si el Build Pack está en
+Nixpacks, y su autodetección de Node (`npm ci`) puede chocar con un bug conocido de npm 10.9.0 al
+manejar dependencias opcionales anidadas (el `esbuild` que empaqueta `tsx` para plataformas que
+nunca se usan, como `aix-ppc64`). El `Dockerfile` de este repo usa `node:24-alpine`, sin ese bug,
+y ya está verificado de extremo a extremo.
 
 ## Decisión 4 — El núcleo de cálculo es una capa pura, sin base de datos
 
@@ -134,16 +141,17 @@ Dockerfile
 docker-compose.yml            (postgres de desarrollo)
 ```
 
-## Despliegue en Dokploy
+## Despliegue en Coolify
 
-1. Repositorio Git conectado a un proyecto de Dokploy tipo "Aplicación" con `Dockerfile`.
-2. Servicio de base de datos Postgres 17 gestionado por Dokploy (o contenedor propio), con
+1. Repositorio Git conectado a un recurso de Coolify tipo "Application". **Build Pack: Dockerfile**
+   (no Nixpacks — ver la nota más abajo, es la causa del primer intento de despliegue fallido).
+2. Servicio de base de datos Postgres 17 gestionado por Coolify (o contenedor propio), con
    volumen persistente.
 3. Variables de entorno de la aplicación (ver `.env.example`): `DATABASE_URL`,
    `MIGRATION_DATABASE_URL`, `SESSION_SECRET` (32 bytes en base64), `NODE_ENV=production`.
 4. Migraciones: `npm run db:migrate` como paso de despliegue (o job manual) antes de que el
    contenedor nuevo reciba tráfico.
-5. Dominio gestionado por Dokploy/Traefik: certificado automático, sin configuración de TLS en
+5. Dominio gestionado por Coolify/Traefik: certificado automático, sin configuración de TLS en
    este repositorio.
 6. Volcado periódico de Postgres a almacenamiento externo al VPS (constitución, principio 7) —
    pendiente de automatizar; ver "Cabos sueltos" en `roadmap.md`.
@@ -154,7 +162,7 @@ pre-renderizarla en build si no se le indica lo contrario — de ahí el
 `export const dynamic = "force-dynamic"` en `app/entrar/page.tsx`. Además, `lib/env.ts` valida la
 configuración al importarse, y Next importa `lib/db` al recopilar datos de rutas durante el
 build: el `Dockerfile` fija un `DATABASE_URL`/`SESSION_SECRET` de mentira solo para esa etapa
-(nunca conecta a nada real); los valores de verdad los pone Dokploy como variables de entorno del
+(nunca conecta a nada real); los valores de verdad los pone Coolify como variables de entorno del
 contenedor en producción.
 
 ## Verificación

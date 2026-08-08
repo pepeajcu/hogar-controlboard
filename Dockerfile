@@ -1,6 +1,8 @@
 # Imagen de producción. Requiere `output: "standalone"` en next.config.ts.
-# Pensada para Dokploy: sin Caddy ni gestión de TLS propia (tech-spec.md,
-# Decisión 3) — Dokploy/Traefik resuelve el proxy inverso y el certificado.
+# Pensada para Coolify: sin Caddy ni gestión de TLS propia (tech-spec.md,
+# Decisión 3) — Coolify/Traefik resuelve el proxy inverso y el certificado.
+# IMPORTANTE: el recurso en Coolify debe tener el Build Pack en "Dockerfile",
+# no en el valor por defecto (Nixpacks) — si no, Coolify ignora este archivo.
 
 FROM node:24-alpine AS deps
 WORKDIR /app
@@ -15,7 +17,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Todas las páginas son dinámicas (leen la sesión), pero Next igual importa
 # lib/db al recopilar datos de rutas durante el build, y lib/env.ts valida
 # la configuración en el momento de importar. Estos valores no conectan a
-# nada de verdad: los reales los pone Dokploy como variables de entorno del
+# nada de verdad: los reales los pone Coolify como variables de entorno del
 # contenedor en producción.
 ENV DATABASE_URL="postgres://build:build@localhost:5432/build"
 ENV SESSION_SECRET="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="

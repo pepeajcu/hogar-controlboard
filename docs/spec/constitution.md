@@ -83,7 +83,7 @@ parecen razonables y no lo son.
 
 ## 7. Una copia de seguridad no restaurada no es una copia de seguridad
 
-El autoalojamiento en Dokploy traslada la responsabilidad del respaldo al proyecto.
+El autoalojamiento en Coolify traslada la responsabilidad del respaldo al proyecto.
 
 - Volcado periódico de Postgres a almacenamiento externo al VPS.
 - Perder el histórico de `completions` (duraciones reales) destruye la base del kaizen y de los

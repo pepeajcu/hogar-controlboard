@@ -14,7 +14,7 @@ Versión inicial: 2026-08-07.
 - Acceso por enlace + PIN, con bloqueo progresivo.
 - Catálogo semilla (~65 tarjetas de referencia).
 
-### Fase 1 — MVP núcleo, sin IA (~2 semanas) → primer despliegue en Dokploy
+### Fase 1 — MVP núcleo, sin IA (~2 semanas) → primer despliegue en Coolify
 - `lib/metodo/` con tests, incluido el caso de referencia.
 - Pantallas de catálogo y aforo.
 - Pantalla de reparto: ρ y tensión de cada adulto.
@@ -22,6 +22,10 @@ Versión inicial: 2026-08-07.
 - "Hoy": registro con duración real.
 - Tablero.
 - **Criterio de cierre:** una semana real de uso por la familia.
+- **Hecho:** todas las pantallas construidas y verificadas en vivo contra Postgres real; imagen
+  Docker construida y probada de extremo a extremo. Primer intento de despliegue en Coolify
+  falló por Build Pack mal configurado (Nixpacks en vez de Dockerfile) — ver tech-spec.md,
+  sección Despliegue en Coolify.
 
 ### Fase 2 — IA por OpenRouter (~1.5 semanas)
 - Cliente servidor contra la API de OpenRouter, selector de modelo dinámico
@@ -53,7 +57,7 @@ Versión inicial: 2026-08-07.
 
 | # | Asunto | Bloquea |
 |---|---|---|
-| 1 | Dominio y DNS apuntando al VPS con Dokploy | Sí, al primer despliegue |
+| 1 | Dominio y DNS apuntando al VPS con Coolify | Sí, al primer despliegue |
 | 2 | Automatizar copia de seguridad de Postgres a almacenamiento externo al VPS | No, pero antes de acumular semanas de datos de duración real |
 | 3 | Los tiempos estándar del catálogo semilla son valores de referencia genéricos; el ρ inicial será aproximado hasta calibrar con 3-4 semanas de medición real en esta casa | No |
 | 4 | Clave de API de OpenRouter y tope de gasto mensual | Solo a la fase 2 |
